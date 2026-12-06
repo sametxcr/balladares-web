@@ -42,6 +42,18 @@ useEffect(() => {
   };
 }, [waMenuOpen]);
 
+useEffect(() => {
+  const alSalirDeFull = () => {
+    if (!document.fullscreenElement) {
+      setNissanFull(false);
+    }
+  };
+  document.addEventListener("fullscreenchange", alSalirDeFull);
+  return () => {
+    document.removeEventListener("fullscreenchange", alSalirDeFull);
+  };
+}, []);
+
 const nissanRef = useRef<HTMLVideoElement>(null);
 const [mutedNissan, setMutedNissan] = useState(true);
 const [nissanFull, setNissanFull] = useState(false);
@@ -471,8 +483,8 @@ function goToCheckout() {
 
 
 {/* ===== VIDEO 【entity-NISSAN¦canonical_name=Nissan】 - DESPUES DE LOS SHORTS ===== */}
-<div className="max-w-4xl mx-auto mb-8 px-4">
-  <div className="relative mx-auto w-full max-w- rounded-2xl overflow-hidden border-2 border-yellow-400/50 bg-black aspect-video shadow-[0_0_50px_rgba(250,204,21,0.25)]">
+<div className="max-w-none md:max-w-4xl mx-auto mb-8 px-0 md:px-4">
+  <div className="relative mx-auto w-full max-w-none md:max-w-[850px] rounded-none md:rounded-2xl overflow-hidden border-2 border-yellow-400/50 bg-black aspect-video shadow-[0_0_50px_rgba(250,204,21,0.25)]">
 
     <video
       ref={nissanRef}
@@ -483,15 +495,10 @@ function goToCheckout() {
       loop
       playsInline
       preload="auto"
-      onFullscreenChange={() => {
-        if (!document.fullscreenElement) setNissanFull(false);
-      }}
+      
     />
 
-    {/* Badge arriba */}
-    <div className="absolute top-3 left-3 bg-yellow-400 text-black font-black text-xs px-3 py-1 rounded-full z-10">
-      ⭐ PRIMERA NEO VVL
-    </div>
+   
 
     {/* BOTONES ABAJO DERECHA */}
     <div className="absolute bottom-3 right-3 z-10 flex gap-2">
