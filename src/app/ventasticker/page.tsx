@@ -42,8 +42,11 @@ useEffect(() => {
   };
 }, [waMenuOpen]);
 
-
-
+const nissanRef = useRef<HTMLVideoElement>(null);
+const [mutedNissan, setMutedNissan] = useState(true);
+const [nissanFull, setNissanFull] = useState(false);
+const [muted1, setMuted1] = useState(true);
+const [muted2, setMuted2] = useState(true);
 const WHATSAPP_BALLADARESMOTORS = "56932285399";
 const WHATSAPP_PREMIOSBALLADARES = "56998804732";
 const WHATSAPP_GRUAS = "56966362779";
@@ -105,6 +108,35 @@ const FOTOS_P11 = [
   "/P11/IMG_20261116_114723.jpg.jpeg",
   "/P11/IMG_20261116_114750.jpg.jpeg",
 ];
+
+async function abrirNissanFull() {
+  const video = nissanRef.current;
+  if (!video) return;
+  try {
+    if (video.requestFullscreen) {
+      await video.requestFullscreen();
+    } else if ((video as any).webkitEnterFullscreen) {
+      (video as any).webkitEnterFullscreen();
+    }
+    // intenta bloquear en horizontal (solo Android / celu)
+    try {
+      await (screen.orientation as any).lock("landscape");
+    } catch {}
+    setNissanFull(true);
+  } catch {}
+}
+
+async function cerrarNissanFull() {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    }
+  } catch {}
+  try {
+    (screen.orientation as any).unlock?.();
+  } catch {}
+  setNissanFull(false);
+}
 
 function openCart(initialQty: number) {
   setCartQty(initialQty);
@@ -371,7 +403,7 @@ function goToCheckout() {
         <div className="w-8 h-8 rounded-full bg-yellow-400 text-black grid place-items-center font-black text-sm shrink-0">2</div>
         <div>
           <div className="font-black italic text-sm text-white leading-none">PRIMERA P11 NEO VVL</div>
-          <div className="text- font-black bg-red-600 text-white inline-block px-2 py-0.5 rounded-full mt-1.5"> "X" NÚMEROS</div>
+          <div className="text- font-black bg-red-600 text-white inline-block px-2 py-0.5 rounded-full mt-1.5"> "2000" NÚMEROS</div>
           <p className="text- text-zinc-400 mt-1.5 leading-[1.3]">Segundo sorteo. Joya por Generaciones...</p>
         </div>
       </div>
@@ -388,33 +420,125 @@ function goToCheckout() {
 </div>
     {/* ==== FIN - COMO FUNCIONA ==== */}
 	
-	{/* AMBOS SHORT */}
-	
- {/*	    
-    <div className="max-w-4xl mx-auto mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-      
-      <div className="relative rounded-2xl overflow-hidden border-2 border-red-600/50 bg-black aspect-[9/16] max-h-">
-        <iframe
-          src="https://www.youtube.com/embed/BRUEl8nuAZs?autoplay=1&mute=1&loop=1&playlist=BRUEl8nuAZs&controls=1&modestbranding=1&rel=0&playsinline=1"
-          className="absolute inset-0 w-full h-full"
-          allow="autoplay; encrypted-media"
-          allowFullScreen
-        />
-        <div className="absolute top-3 left-3 bg-red-600 text-white font-black text- px-3 py-1 rounded-full z-10">🔥TEAM BM#1</div>
-      </div>
+{/* AMBOS SHORT */}
 
-      
-      <div className="relative rounded-2xl overflow-hidden border-2 border-yellow-400/50 bg-black aspect-[9/16] max-h-">
-        <iframe
-          src="https://www.youtube.com/embed/CglGlNRYHfk?autoplay=1&mute=1&loop=1&playlist=CglGlNRYHfk&controls=1&modestbranding=1&rel=0&playsinline=1"
-          className="absolute inset-0 w-full h-full"
-          allow="autoplay; encrypted-media"
-          allowFullScreen
-        />
-        <div className="absolute top-3 left-3 bg-yellow-400 text-black font-black text- px-3 py-1 rounded-full z-10">⚡TEAM BM#2</div>
-      </div>
+<div className="max-w-4xl mx-auto mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+
+  {/* TEAM BM #1 */}
+  <div className="relative rounded-2xl overflow-hidden border-2 border-red-600/50 bg-black aspect-[9/16]">
+    <video
+      src="/1.mp4"
+      className="absolute inset-0 w-full h-full object-cover"
+      autoPlay
+      muted={muted1}
+      loop
+      playsInline
+      preload="auto"
+    />
+    <div className="absolute top-3 left-3 bg-red-600 text-white font-black text-xs px-3 py-1 rounded-full z-10">🔥TEAM BM#1</div>
+
+    {/* BOTON VOLUMEN */}
+    <button
+      onClick={() => setMuted1(!muted1)}
+      className="absolute bottom-3 right-3 z-10 w-10 h-10 bg-black/70 border border-white/20 text-white rounded-full grid place-items-center text-lg hover:bg-black"
+    >
+      {muted1 ? "🔇" : "🔊"}
+    </button>
+  </div>
+
+  {/* TEAM BM #2 */}
+  <div className="relative rounded-2xl overflow-hidden border-2 border-yellow-400/50 bg-black aspect-[9/16]">
+    <video
+      src="/2.mp4"
+      className="absolute inset-0 w-full h-full object-cover"
+      autoPlay
+      muted={muted2}
+      loop
+      playsInline
+      preload="auto"
+    />
+    <div className="absolute top-3 left-3 bg-yellow-400 text-black font-black text-xs px-3 py-1 rounded-full z-10">⚡TEAM BM#2</div>
+
+    {/* BOTON VOLUMEN */}
+    <button
+      onClick={() => setMuted2(!muted2)}
+      className="absolute bottom-3 right-3 z-10 w-10 h-10 bg-black/70 border border-white/20 text-white rounded-full grid place-items-center text-lg hover:bg-black"
+    >
+      {muted2 ? "🔇" : "🔊"}
+    </button>
+  </div>
+</div>
+
+
+{/* ===== VIDEO 【entity-NISSAN¦canonical_name=Nissan】 - DESPUES DE LOS SHORTS ===== */}
+<div className="max-w-4xl mx-auto mb-8 px-4">
+  <div className="relative mx-auto w-full max-w- rounded-2xl overflow-hidden border-2 border-yellow-400/50 bg-black aspect-video shadow-[0_0_50px_rgba(250,204,21,0.25)]">
+
+    <video
+      ref={nissanRef}
+      src="/nissan.mp4"
+      className="absolute inset-0 w-full h-full object-cover"
+      autoPlay
+      muted={mutedNissan}
+      loop
+      playsInline
+      preload="auto"
+      onFullscreenChange={() => {
+        if (!document.fullscreenElement) setNissanFull(false);
+      }}
+    />
+
+    {/* Badge arriba */}
+    <div className="absolute top-3 left-3 bg-yellow-400 text-black font-black text-xs px-3 py-1 rounded-full z-10">
+      ⭐ PRIMERA NEO VVL
     </div>
-      */}
+
+    {/* BOTONES ABAJO DERECHA */}
+    <div className="absolute bottom-3 right-3 z-10 flex gap-2">
+      {/* SONIDO */}
+      <button
+        onClick={() => setMutedNissan(!mutedNissan)}
+        className="w-10 h-10 bg-black/70 border border-white/20 text-white rounded-full grid place-items-center text-lg hover:bg-black"
+      >
+        {mutedNissan ? "🔇" : "🔊"}
+      </button>
+
+      {/* PANTALLA COMPLETA */}
+      <button
+        onClick={abrirNissanFull}
+        className="w-10 h-10 bg-black/70 border border-white/20 text-white rounded-full grid place-items-center text-lg hover:bg-black"
+      >
+        ⛶
+      </button>
+    </div>
+
+    {/* X PARA SALIR - SOLO CUANDO ESTA EN FULLSCREEN */}
+    {nissanFull && (
+      <button
+        onClick={cerrarNissanFull}
+        className="absolute top-3 right-3 z-20 w-10 h-10 bg-red-600 text-white rounded-full grid place-items-center font-black text-lg"
+      >
+        ✕
+      </button>
+    )}
+
+  </div>
+
+  {/* TEXTO AFUERA DEL VIDEO, YA NO ENCIMA */}
+  <div className="mt-4 text-center">
+    <p className="font-black italic text-white text-lg leading-none">
+      ¿TE IMAGINAS <span className="text-yellow-400">LLEVÁRTELO?</span>
+    </p>
+    <a
+      href="#packs"
+      className="mt-3 inline-block bg-red-600 text-white font-black italic text-xs px-6 py-2.5 rounded-full hover:bg-white hover:text-black transition"
+    >
+      COMPRAR STICKER →
+    </a>
+  </div>
+</div>
+
+
 
    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       {/* PREMIO 1 - COPA 350Z */}
@@ -512,7 +636,7 @@ function goToCheckout() {
 	  <p className="text-zinc-300 text-sm font-bold mt-1">-Llantas Originales</p>
 	  <p className="text-zinc-300 text-sm font-bold mt-1">-Motor NEO VVL</p>
 	  <p className="text-zinc-300 text-sm font-bold mt-1">-FULL CVT</p>
-	  <p className="text-zinc-300 text-sm font-bold mt-1">-Mecanico</p>
+	  <p className="text-zinc-300 text-sm font-bold mt-1">-Caja LSD Mecanico</p>
 	  <p className="text-zinc-300 text-sm font-bold mt-1">-Full Equipo</p>
     </div>
   )}
