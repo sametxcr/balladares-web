@@ -1,35 +1,43 @@
 'use client';
-import { useRouter, usePathname } from 'next/navigation';
-import { useEffect, useState, useTransition } from 'react';
 
-export default function AdminSearch({ defaultValue, region }: { defaultValue: string, region: string }) {
-  const [val, setVal] = useState(defaultValue);
+import { useEffect, useRef, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+
+export default function AdminSearch({ defaultValue = '', region = '' }: { defaultValue?: string; region?: string }) {
   const router = useRouter();
-  const pathname = usePathname();
-  const [, startTransition] = useTransition();
+  const [value, setValue] = useState(defaultValue);
+  const [pending, startTransition] = useTransition();
+  const first = useRef(true);
+
+  useEffect(() => { setValue(defaultValue); }, [defaultValue]);
 
   useEffect(() => {
+    if (first.current) { first.current = false; return; }
     const t = setTimeout(() => {
+      const params = new URLSearchParams();
+      if (value.trim()) params.set('q', value.trim());
+      if (region) params.set('region', region);
+      params.set('page', '1');
       startTransition(() => {
-        const params = new URLSearchParams();
-        if (val) params.set('q', val);
-        if (region) params.set('region', region);
-        params.set('page', '1');
-        router.replace(`${pathname}?${params.toString()}`);
+        router.replace(`/ruth/Alexandra?${params.toString()}`, { scroll: false });
       });
-    }, 300);
+    }, 350);
     return () => clearTimeout(t);
-  }, [val, region, pathname, router]);
+  }, [value, region, router]);
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="relative">
+      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-sm pointer-events-none">⌕</span>
       <input
-        value={val}
-        onChange={e => setVal(e.target.value)}
-        placeholder="Buscar RUT / NOMBRE / REGIÓN..."
-        className="w- md:w- bg-zinc-900 border border-zinc-800 rounded-full px-5 h-10 text-xs font-bold placeholder:text-zinc-600 focus:outline-none focus:border-red-600"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder="Buscar nombre, RUT, correo, celular, orden..."
+        className="h-10 w- md:w- rounded-full bg-white text-zinc-900 placeholder:text-zinc-400 text- font-bold pl-9 pr-9 outline-none border border-transparent focus:border-yellow-400 focus:ring-4 focus:ring-yellow-400/20 transition shadow-sm"
       />
-      {val && <button onClick={()=>setVal('')} className="text-zinc-500 hover:text-white text-lg leading-none">×</button>}
+      {value ? (
+        <button type="button" onClick={() => setValue('')} className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 grid place-items-center rounded-full bg-zinc-100 text-zinc-500 hover:bg-zinc-200 text-xs font-black" aria-label="Limpiar búsqueda">×</button>
+      ) : null}
+      {pending && <span className="absolute -bottom-4 right-3 text- font-black text-yellow-400">buscando...</span>}
     </div>
   );
 }
